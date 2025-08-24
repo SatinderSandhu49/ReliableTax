@@ -1,0 +1,137 @@
+Replit Prompt 2: Master Admin Dashboard with React UI
+Project Overview
+Develop a modern, React-based master admin dashboard for the accounting firm’s AI-automated system, integrated with the backend from Prompt 1. The dashboard provides analytics, conversation history, appointment management, chatbot configuration, and team member management, styled with Tailwind CSS for a polished, responsive UI.
+Features and Functionality
+Master Admin Dashboard
+
+Purpose: Centralized interface for the admin to manage the system, monitor performance, and configure the Claude-powered chatbot.
+Authentication:
+Login screen with initial credentials: username “joey,” password “123123.”
+Passwords are hashed in the database.
+Redirects to dashboard on successful login; shows error for invalid credentials.
+
+
+Dashboard Features:
+Home:
+Displays analytics in a clean, modern layout:
+Total appointments (past and upcoming).
+Total conversations handled by the chatbot.
+Appointments per accountant (bar chart).
+Weekly appointment trend (line chart, past 4 weeks).
+
+
+Uses Chart.js for interactive charts with hover tooltips, styled to match Tailwind’s aesthetic.
+
+
+Conversations:
+Table listing conversations: Client Phone Number, Date, Time, Preview (first 50 characters of last message).
+Clickable rows open a modal with full conversation (messages with timestamps).
+Search bar to filter by phone number or date range.
+Pagination (10 conversations per page).
+
+
+Appointments:
+Table listing appointments: Client Name, Accountant, Date, Time, Status (Pending/Confirmed).
+Filters: By accountant, date range, status.
+Sortable columns (e.g., by date).
+Pagination (10 appointments per page).
+
+
+Behaviour:
+Form to configure Claude chatbot:
+Tone: Dropdown (Formal, Friendly, Professional).
+Custom responses: Input fields for question-answer pairs (e.g., “Hours?” → “9 AM–5 PM, Mon–Fri”).
+Knowledge base upload: File input for JSON/text FAQs (e.g., {"question": "Services?", "answer": "Tax, bookkeeping"}).
+
+
+Save button updates database, affecting Claude’s responses.
+Preview section to test chatbot responses with sample inputs.
+
+
+Team Members:
+Form to add/edit accountants: Name, Phone Number, Password (auto-generated or manual).
+Table listing accountants: Name, Phone Number, Edit/Delete buttons.
+Edit form pre-populates data; Delete prompts confirmation.
+Passwords sent to accountants via Twilio SMS for team dashboard access.
+
+
+
+
+UI:
+React single-page app with JSX, hosted via CDN (e.g., cdn.jsdelivr.net for React, ReactDOM, Babel).
+Tailwind CSS for styling, with a modern, professional design:
+Blue/white color scheme, rounded buttons, clear typography (e.g., Inter font).
+Responsive layout (grid for desktop, stacked for mobile).
+Sidebar menu: Home, Conversations, Appointments, Behaviour, Team Members.
+Loading spinners, success/error toasts (e.g., “Accountant added”).
+
+
+Use className for JSX attributes, not class.
+Avoid <form> onSubmit due to Replit’s sandbox; use button clicks with event handlers.
+
+
+Flow:
+Admin logs in → Views Home with analytics → Navigates to Conversations to review chats → Checks Appointments → Updates Behaviour to tweak Claude → Manages Team Members.
+
+
+
+Implementation Guidelines
+
+Integration:
+Connect to Prompt 1’s backend via API endpoints.
+Reuse database schemas for accountants, appointments, and conversations.
+
+
+Authentication:
+Implement login endpoint to verify credentials.
+Use JWT or cookies for session management.
+Restrict dashboard to authenticated admins.
+
+
+API Endpoints:
+Extend backend with:
+POST /login: Authenticate admin.
+GET /analytics: Fetch chart data.
+GET /conversations: Fetch conversation list/details.
+GET /appointments: Fetch appointments with filters.
+POST /behaviour: Update Claude settings.
+GET /team: Fetch accountants.
+POST /team: Add accountant.
+PUT /team/:id: Update accountant.
+DELETE /team/:id: Delete accountant.
+
+
+Secure endpoints with authentication.
+
+
+UI:
+Build React components for each section (e.g., Home, ConversationList).
+Use Tailwind for responsive, modern styling.
+Integrate Chart.js for analytics, styled with Tailwind classes.
+Implement modals for conversation details and delete confirmations.
+
+
+Testing:
+Test login with correct/incorrect credentials.
+Verify analytics match database.
+Test conversation/appointment filtering/sorting.
+Ensure Behaviour updates affect Claude’s responses.
+Validate Team Members CRUD operations.
+
+
+Deployment:
+Host on Replit, integrated with Prompt 1’s backend.
+Provide setup instructions for dependencies.
+
+
+
+Deliverables
+
+React-based admin dashboard hosted on Replit, integrated with backend.
+Secure login system.
+Home with Chart.js analytics.
+Conversations, Appointments, Behaviour, and Team Members sections.
+Responsive, Tailwind-styled UI.
+Updated API endpoints and setup instructions.
+
+Please implement the admin dashboard on Replit, ensuring a modern React UI with Tailwind CSS and integration with the backend. Provide the Replit project URL and setup instructions. This will be extended with the team dashboard in the next prompt.

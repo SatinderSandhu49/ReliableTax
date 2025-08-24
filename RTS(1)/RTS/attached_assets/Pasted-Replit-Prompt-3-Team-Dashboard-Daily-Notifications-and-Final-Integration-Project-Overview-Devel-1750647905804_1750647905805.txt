@@ -1,0 +1,141 @@
+Replit Prompt 3: Team Dashboard, Daily Notifications, and Final Integration
+Project Overview
+Develop a React-based team dashboard for accountants, implement daily SMS notifications via Twilio, and integrate all components from Prompts 1 and 2 into a cohesive AI-automated system for the accounting firm. The system uses Claude for the chatbot, Twilio for messaging, and a modern, Tailwind-styled React UI, hosted on Replit.
+Features and Functionality
+1. Team Dashboard
+
+Purpose: Allows accountants to view appointments and manage availability and account settings.
+Authentication:
+Shares login screen with admin dashboard (Prompt 2), but credentials (set via Team Members) restrict access to accountant-specific features.
+Unique username/password per accountant, hashed in database.
+Redirects to team dashboard on successful login; shows error for invalid credentials.
+
+
+Features:
+Appointments:
+List or calendar view of accountant’s appointments: Client Name, Date, Time, Status (Pending/Confirmed).
+Sort by date or status; filter by date range or status.
+Pagination (10 appointments per page) or interactive calendar with clickable dates.
+
+
+Settings:
+Form to update availability:
+Working hours (e.g., 9 AM–5 PM, Monday–Friday).
+Block specific times/dates (e.g., “unavailable on 2025-06-25”).
+
+
+Form to change password: Current password, new password, confirmation.
+Save button updates database, affecting scheduling.
+
+
+UI:
+React single-page app with JSX, hosted via CDN.
+Tailwind CSS, matching admin dashboard’s aesthetic (blue/white, rounded buttons, Inter font).
+Simplified menu: Appointments, Settings.
+Responsive layout, with loading spinners and toasts (e.g., “Availability updated”).
+Use className, avoid <form> onSubmit; use button clicks.
+
+
+
+
+Flow:
+Accountant logs in → Views Appointments → Navigates to Settings to update availability/password → Saves changes.
+
+
+
+2. Daily SMS Notifications
+
+Purpose: Informs accountants of daily appointments.
+Functionality:
+At 7:00 AM daily, queries database for each accountant’s appointments for the current day.
+Sends Twilio SMS: “Good morning, [Accountant Name]. Your appointments today: [Date, Time, Client Name].”
+If no appointments: “Good morning, [Accountant Name]. No appointments today.”
+
+
+Flow:
+System runs daily job → Fetches appointments → Sends SMS via Twilio.
+
+
+
+3. Final Integration
+
+Purpose: Ensure chatbot, scheduling, admin dashboard, team dashboard, and notifications work seamlessly.
+Functionality:
+Claude chatbot (Prompt 1) uses admin’s Behaviour settings (Prompt 2) for responses.
+Scheduling (Prompt 1) respects team dashboard availability (Prompt 3).
+Admin dashboard (Prompt 2) reflects team dashboard actions (e.g., availability updates).
+Daily notifications use Twilio’s messaging system.
+Unified login system with role-based access (admin vs. accountant).
+
+
+UI Refinement:
+Ensure consistent styling across dashboards (Tailwind classes, colors, fonts).
+Optimize navigation (e.g., clear menu labels, back buttons).
+Improve performance (e.g., lazy-load conversations, cache analytics).
+
+
+Error Handling:
+Handle edge cases (e.g., no slots, invalid SMS inputs).
+Display user-friendly errors across components.
+
+
+
+Implementation Guidelines
+
+Integration:
+Combine Prompts 1 and 2 codebases, sharing database and API.
+Update backend for team dashboard and notifications.
+
+
+Authentication:
+Extend login system for accountant roles.
+Restrict team dashboard to accountant’s data.
+
+
+API Endpoints:
+Add for team dashboard:
+GET /team/appointments: Fetch accountant’s appointments.
+PUT /team/availability: Update availability.
+PUT /team/password: Change password.
+
+
+Add for notifications:
+GET /notifications/daily: Trigger daily SMS (for testing; auto-runs at 7 AM).
+
+
+
+
+Notifications:
+Implement daily job at 7 AM using a scheduling mechanism.
+Use Twilio for SMS delivery.
+
+
+UI:
+Build team dashboard with React and Tailwind, matching admin dashboard.
+Use same CDN for React dependencies.
+Ensure responsive, modern design.
+
+
+Testing:
+Test team dashboard: Login, view appointments, update availability/password.
+Test daily notifications: Verify SMS content/delivery.
+Test integration: Claude uses Behaviour settings, scheduling respects availability.
+Verify role-based access.
+Test edge cases (e.g., empty appointments, invalid password).
+
+
+Deployment:
+Host on Replit with a public URL.
+Provide setup instructions for Twilio and Claude API.
+
+
+
+Deliverables
+
+Fully functional system hosted on Replit, integrating Claude chatbot, Twilio messaging, scheduling, and React dashboards.
+Team dashboard with appointments and settings.
+Daily Twilio SMS notifications.
+Consistent, Tailwind-styled React UI.
+Complete API endpoints and setup instructions.
+
+Please implement the team dashboard and finalize the system on Replit, ensuring a modern React UI with Tailwind CSS and full integration. Provide the Replit project URL and setup instructions for the complete deliverable.

@@ -1,0 +1,26 @@
+{
+  "firm_name": "Professional Accounting Services",
+  "services": [
+    "Tax preparation and filing for individuals and businesses",
+    "Bookkeeping and financial record management",
+    "Financial consulting and advisory services",
+    "Business registration and compliance assistance",
+    "Payroll processing and management",
+    "Financial statement preparation and analysis",
+    "Audit support and representation",
+    "Business planning and forecasting"
+  ],
+  "business_hours": "Monday to Friday, 9:00 AM to 5:00 PM",
+  "contact_info": "Send us a text message to this number to interact with our AI assistant or book an appointment",
+  "appointment_info": "We offer 30-minute consultation slots with our certified accountants",
+  "location": "We serve clients locally and remotely",
+  "specialties": [
+    "Small business accounting",
+    "Individual tax returns",
+    "Corporate tax planning",
+    "QuickBooks setup and training",
+    "Financial analysis and reporting"
+  ],
+  "pricing": "Our rates are competitive and vary by service. Contact us for a personalized quote.",
+  "emergency_contact": "For urgent matters outside business hours, please send a text and we'll respond as soon as possible."
+}

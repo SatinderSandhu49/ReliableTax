@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment - RTS Professional Services</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .logo {
+            max-width: 120px;
+            height: auto;
+        }
+        
+        .appointment-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: none;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .form-control {
+            background-color: white !important;
+            color: #1f2937 !important;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+        
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+            background-color: white !important;
+            color: #1f2937 !important;
+        }
+        
+        .form-control::placeholder {
+            color: #9ca3af !important;
+            opacity: 1;
+        }
+        
+        .form-select {
+            background-color: white !important;
+            color: #1f2937 !important;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+        
+        .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+            background-color: white !important;
+            color: #1f2937 !important;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-weight: 600;
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-primary:disabled {
+            background: #6c757d;
+            transform: none;
+        }
+        
+        .back-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            display: block;
+            text-align: center;
+            margin-top: 1rem;
+        }
+        
+        .back-link:hover {
+            color: #5a6fd8;
+            text-decoration: underline;
+        }
+        
+        .header-title {
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #374151 !important;
+            margin-bottom: 0.5rem;
+        }
+        
+        .alert {
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function BookAppointment() {
+            const [formData, setFormData] = useState({
+                name: '',
+                phone: '',
+                accountant: '',
+                date: '',
+                time: ''
+            });
+            const [accountants, setAccountants] = useState([]);
+            const [availableSlots, setAvailableSlots] = useState([]);
+            const [loading, setLoading] = useState(false);
+            const [message, setMessage] = useState('');
+            const [loadingSlots, setLoadingSlots] = useState(false);
+
+            useEffect(() => {
+                fetchAccountants();
+            }, []);
+
+            const fetchAccountants = async () => {
+                try {
+                    const response = await fetch('/api/accountants');
+                    const data = await response.json();
+                    setAccountants(data);
+                } catch (error) {
+                    console.error('Error fetching accountants:', error);
+                }
+            };
+
+            const fetchAvailableSlots = async (accountantId, date) => {
+                if (!accountantId || !date) {
+                    setAvailableSlots([]);
+                    return;
+                }
+                
+                setLoadingSlots(true);
+                setAvailableSlots([]);
+                
+                try {
+                    const response = await fetch(`/api/available-slots?accountant_id=${accountantId}&date=${date}`);
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        setAvailableSlots(data.slots || []);
+                    } else {
+                        console.error('Failed to fetch slots:', data.error);
+                        setAvailableSlots([]);
+                    }
+                } catch (error) {
+                    console.error('Error fetching available slots:', error);
+                    setAvailableSlots([]);
+                } finally {
+                    setLoadingSlots(false);
+                }
+            };
+
+            const handleAccountantChange = (accountantId) => {
+                setFormData(prev => ({ ...prev, accountant: accountantId, time: '' }));
+                if (accountantId && formData.date) {
+                    fetchAvailableSlots(accountantId, formData.date);
+                } else {
+                    setAvailableSlots([]);
+                }
+            };
+
+            const handleDateChange = (date) => {
+                setFormData(prev => ({ ...prev, date: date, time: '' }));
+                if (date && formData.accountant) {
+                    fetchAvailableSlots(formData.accountant, date);
+                } else {
+                    setAvailableSlots([]);
+                }
+            };
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setLoading(true);
+                setMessage('');
+
+                try {
+                    // Update API call to match the backend expectation
+                    const response = await fetch('/api/book-appointment', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            client_name: formData.name,
+                            client_phone: formData.phone,
+                            accountant_id: formData.accountant,
+                            appointment_date: formData.date,
+                            selected_time: formData.time
+                        })
+                    });
+
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        setMessage('Appointment request submitted successfully! You will receive an SMS confirmation shortly.');
+                        setFormData({ name: '', phone: '', accountant: '', date: '', time: '' });
+                        setAvailableSlots([]);
+                    } else {
+                        setMessage(result.error || 'Failed to book appointment');
+                    }
+                } catch (error) {
+                    setMessage('Error booking appointment. Please try again.');
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            // Generate date options for next 30 days
+            const generateDateOptions = () => {
+                const dates = [];
+                const today = new Date();
+                for (let i = 0; i < 30; i++) {
+                    const date = new Date(today);
+                    date.setDate(today.getDate() + i);
+                    const dateStr = date.toISOString().split('T')[0];
+                    const displayStr = date.toLocaleDateString('en-US', { 
+                        weekday: 'short', 
+                        month: 'short', 
+                        day: 'numeric',
+                        year: 'numeric'
+                    });
+                    dates.push({ value: dateStr, display: displayStr });
+                }
+                return dates;
+            };
+
+            const dateOptions = generateDateOptions();
+
+            return (
+                <div className="container mt-5">
+                    <div className="row justify-content-center">
+                        <div className="col-md-6">
+                            <div className="text-center mb-4">
+                                <img src="/static/rts-logo.png" alt="RTS Logo" className="logo mb-3" />
+                                <h2 className="header-title">Book an Appointment</h2>
+                            </div>
+                            
+                            {message && (
+                                <div className={`alert ${message.includes('successfully') ? 'alert-success' : 'alert-danger'}`}>
+                                    {message}
+                                </div>
+                            )}
+                            
+                            <form onSubmit={handleSubmit} className="appointment-card p-4">
+                                <div className="mb-3">
+                                    <label className="form-label">Full Name</label>
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={formData.name}
+                                        onChange={(e) => setFormData({...formData, name: e.target.value})}
+                                        placeholder="Enter your full name"
+                                        required
+                                    />
+                                </div>
+
+                                <div className="mb-3">
+                                    <label className="form-label">Phone Number</label>
+                                    <input
+                                        type="tel"
+                                        className="form-control"
+                                        value={formData.phone}
+                                        onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                                        placeholder="+1 (123) 456-7890"
+                                        required
+                                    />
+                                </div>
+
+                                <div className="mb-3">
+                                    <label className="form-label">Preferred Accountant</label>
+                                    <select
+                                        className="form-control"
+                                        value={formData.accountant}
+                                        onChange={(e) => handleAccountantChange(e.target.value)}
+                                        required
+                                    >
+                                        <option value="">Select an accountant...</option>
+                                        {accountants.map(acc => (
+                                            <option key={acc.id} value={acc.id}>{acc.name}</option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div className="mb-3">
+                                    <label className="form-label">Preferred Date</label>
+                                    <select
+                                        className="form-control"
+                                        value={formData.date}
+                                        onChange={(e) => handleDateChange(e.target.value)}
+                                        required
+                                    >
+                                        <option value="">Select a date...</option>
+                                        {dateOptions.map(date => (
+                                            <option key={date.value} value={date.value}>{date.display}</option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div className="mb-4">
+                                    <label className="form-label">Preferred Time</label>
+                                    <select
+                                        className="form-control"
+                                        value={formData.time}
+                                        onChange={(e) => setFormData({...formData, time: e.target.value})}
+                                        required
+                                        disabled={!formData.date || !formData.accountant || loadingSlots}
+                                    >
+                                        <option value="">
+                                            {loadingSlots ? 'Loading available times...' : 'Select a time slot...'}
+                                        </option>
+                                        {availableSlots.map((slot, index) => (
+                                            <option key={index} value={slot.time}>
+                                                {slot.display}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    {formData.date && formData.accountant && availableSlots.length === 0 && !loadingSlots && (
+                                        <small className="text-danger">No available time slots for this date.</small>
+                                    )}
+                                </div>
+
+                                <button 
+                                    type="submit" 
+                                    className="btn btn-primary"
+                                    disabled={loading || !formData.name || !formData.phone || !formData.accountant || !formData.date || !formData.time}
+                                >
+                                    {loading ? (
+                                        <>
+                                            <i className="fas fa-spinner fa-spin me-2"></i>
+                                            Booking...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <i className="fas fa-calendar-check me-2"></i>
+                                            Book Appointment
+                                        </>
+                                    )}
+                                </button>
+                                
+                                <a href="/" className="back-link">
+                                    <i className="fas fa-arrow-left me-2"></i>
+                                    Back to Dashboard
+                                </a>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<BookAppointment />, document.getElementById('app'));
+    </script>
+</body>
+</html>

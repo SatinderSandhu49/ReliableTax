@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Testing - AI Accounting Assistant</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container py-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1>API Testing Interface</h1>
+                    <a href="/" class="btn btn-outline-secondary">← Back to Home</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- SMS Testing -->
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title h5 mb-0">Test SMS Interaction</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="smsForm">
+                            <div class="mb-3">
+                                <label for="smsPhone" class="form-label">Phone Number</label>
+                                <input type="tel" class="form-control" id="smsPhone" placeholder="+1234567890" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="smsMessage" class="form-label">Message</label>
+                                <textarea class="form-control" id="smsMessage" rows="3" placeholder="What are your services?" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Send SMS</button>
+                        </form>
+                        <div id="smsResult" class="mt-3"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Voice Call Testing -->
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title h5 mb-0">Test Voice Call</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="callForm">
+                            <div class="mb-3">
+                                <label for="callPhone" class="form-label">Phone Number</label>
+                                <input type="tel" class="form-control" id="callPhone" placeholder="+1234567890" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Simulate Call</button>
+                        </form>
+                        <div id="callResult" class="mt-3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- View Appointments -->
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h3 class="card-title h5 mb-0">Appointments</h3>
+                        <button class="btn btn-sm btn-outline-primary" onclick="loadAppointments()">Refresh</button>
+                    </div>
+                    <div class="card-body">
+                        <div id="appointmentsList">
+                            <p class="text-muted">Click refresh to load appointments...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View Accountants -->
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h3 class="card-title h5 mb-0">Accountants</h3>
+                        <button class="btn btn-sm btn-outline-primary" onclick="loadAccountants()">Refresh</button>
+                    </div>
+                    <div class="card-body">
+                        <div id="accountantsList">
+                            <p class="text-muted">Click refresh to load accountants...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Conversation History -->
+            <div class="col-12 mb-4">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h3 class="card-title h5 mb-0">Recent Conversations</h3>
+                        <div>
+                            <input type="tel" class="form-control form-control-sm d-inline-block me-2" id="conversationPhone" placeholder="Filter by phone" style="width: 200px;">
+                            <button class="btn btn-sm btn-outline-primary" onclick="loadConversations()">Load</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="conversationsList">
+                            <p class="text-muted">Click load to view conversations...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Test Examples -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title h5 mb-0">Quick Test Examples</h3>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-3">Try these example messages:</p>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>General Queries:</h6>
+                                <ul class="list-unstyled small">
+                                    <li><button class="btn btn-link btn-sm p-0" onclick="setTestMessage('What are your services?')">• "What are your services?"</button></li>
+                                    <li><button class="btn btn-link btn-sm p-0" onclick="setTestMessage('What are your business hours?')">• "What are your business hours?"</button></li>
+                                    <li><button class="btn btn-link btn-sm p-0" onclick="setTestMessage('How much do you charge?')">• "How much do you charge?"</button></li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Appointment Booking:</h6>
+                                <ul class="list-unstyled small">
+                                    <li><button class="btn btn-link btn-sm p-0" onclick="setTestMessage('I want to schedule an appointment')">• "I want to schedule an appointment"</button></li>
+                                    <li><button class="btn btn-link btn-sm p-0" onclick="setTestMessage('Can I book a meeting?')">• "Can I book a meeting?"</button></li>
+                                    <li><button class="btn btn-link btn-sm p-0" onclick="setTestMessage('John Smith with Jane Smith')">• "John Smith with Jane Smith"</button></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // SMS Form Handler
+        document.getElementById('smsForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const phone = document.getElementById('smsPhone').value;
+            const message = document.getElementById('smsMessage').value;
+            const resultDiv = document.getElementById('smsResult');
+            
+            resultDiv.innerHTML = '<div class="spinner-border spinner-border-sm" role="status"></div> Processing...';
+            
+            try {
+                const response = await fetch('/api/sms', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        phone_number: phone,
+                        message: message
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-success">
+                            <strong>AI Response:</strong><br>
+                            ${data.response}
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-danger">
+                            <strong>Error:</strong> ${data.error}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="alert alert-danger">
+                        <strong>Network Error:</strong> ${error.message}
+                    </div>
+                `;
+            }
+        });
+
+        // Call Form Handler
+        document.getElementById('callForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const phone = document.getElementById('callPhone').value;
+            const resultDiv = document.getElementById('callResult');
+            
+            resultDiv.innerHTML = '<div class="spinner-border spinner-border-sm" role="status"></div> Processing...';
+            
+            try {
+                const response = await fetch('/api/call', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        phone_number: phone
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-info">
+                            <strong>Voice Message:</strong><br>
+                            "${data.message}"
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-danger">
+                            <strong>Error:</strong> ${data.error}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="alert alert-danger">
+                        <strong>Network Error:</strong> ${error.message}
+                    </div>
+                `;
+            }
+        });
+
+        // Load Appointments
+        async function loadAppointments() {
+            const listDiv = document.getElementById('appointmentsList');
+            listDiv.innerHTML = '<div class="spinner-border spinner-border-sm" role="status"></div> Loading...';
+            
+            try {
+                const response = await fetch('/api/appointments');
+                const data = await response.json();
+                
+                if (response.ok && data.appointments.length > 0) {
+                    let html = '<div class="table-responsive"><table class="table table-sm"><thead><tr><th>Client</th><th>Accountant</th><th>Date/Time</th><th>Status</th></tr></thead><tbody>';
+                    
+                    data.appointments.forEach(apt => {
+                        html += `
+                            <tr>
+                                <td><small>${apt.client_name}<br><span class="text-muted">${apt.client_phone}</span></small></td>
+                                <td><small>${apt.accountant_name}</small></td>
+                                <td><small>${apt.appointment_date}<br>${apt.appointment_time}</small></td>
+                                <td><span class="badge bg-${apt.status === 'Confirmed' ? 'success' : apt.status === 'Pending' ? 'warning' : 'secondary'}">${apt.status}</span></td>
+                            </tr>
+                        `;
+                    });
+                    
+                    html += '</tbody></table></div>';
+                    listDiv.innerHTML = html;
+                } else {
+                    listDiv.innerHTML = '<p class="text-muted">No appointments found.</p>';
+                }
+            } catch (error) {
+                listDiv.innerHTML = `<div class="alert alert-danger">Error loading appointments: ${error.message}</div>`;
+            }
+        }
+
+        // Load Accountants
+        async function loadAccountants() {
+            const listDiv = document.getElementById('accountantsList');
+            listDiv.innerHTML = '<div class="spinner-border spinner-border-sm" role="status"></div> Loading...';
+            
+            try {
+                const response = await fetch('/api/accountants');
+                const data = await response.json();
+                
+                if (response.ok && data.accountants.length > 0) {
+                    let html = '<div class="list-group list-group-flush">';
+                    
+                    data.accountants.forEach(acc => {
+                        html += `
+                            <div class="list-group-item">
+                                <h6 class="mb-1">${acc.name}</h6>
+                                <small class="text-muted">${acc.phone_number}<br>Hours: ${acc.start_time} - ${acc.end_time}</small>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                    listDiv.innerHTML = html;
+                } else {
+                    listDiv.innerHTML = '<p class="text-muted">No accountants found.</p>';
+                }
+            } catch (error) {
+                listDiv.innerHTML = `<div class="alert alert-danger">Error loading accountants: ${error.message}</div>`;
+            }
+        }
+
+        // Load Conversations
+        async function loadConversations() {
+            const listDiv = document.getElementById('conversationsList');
+            const phoneFilter = document.getElementById('conversationPhone').value;
+            
+            listDiv.innerHTML = '<div class="spinner-border spinner-border-sm" role="status"></div> Loading...';
+            
+            try {
+                let url = '/api/conversations';
+                if (phoneFilter) {
+                    url += `?phone_number=${encodeURIComponent(phoneFilter)}`;
+                }
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (response.ok && data.conversations.length > 0) {
+                    let html = '<div class="conversation-list" style="max-height: 400px; overflow-y: auto;">';
+                    
+                    data.conversations.forEach(conv => {
+                        const isInbound = conv.direction === 'inbound';
+                        html += `
+                            <div class="border-bottom py-2">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <span class="badge bg-${isInbound ? 'primary' : 'secondary'}">${isInbound ? 'From' : 'To'} ${conv.client_phone}</span>
+                                    <small class="text-muted">${new Date(conv.timestamp).toLocaleString()}</small>
+                                </div>
+                                <p class="mb-0 mt-1"><small>${conv.message_text}</small></p>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                    listDiv.innerHTML = html;
+                } else {
+                    listDiv.innerHTML = '<p class="text-muted">No conversations found.</p>';
+                }
+            } catch (error) {
+                listDiv.innerHTML = `<div class="alert alert-danger">Error loading conversations: ${error.message}</div>`;
+            }
+        }
+
+        // Set test message
+        function setTestMessage(message) {
+            document.getElementById('smsMessage').value = message;
+            if (!document.getElementById('smsPhone').value) {
+                document.getElementById('smsPhone').value = '+1555123456';
+            }
+        }
+
+        // Auto-load data on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAccountants();
+            loadAppointments();
+        });
+    </script>
+</body>
+</html>

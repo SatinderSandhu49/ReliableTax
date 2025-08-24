@@ -1,0 +1,129 @@
+Replit Prompt 1: AI Chatbot with Claude and Twilio, and Appointment Scheduling Backend
+Project Overview
+Develop the backend for an AI-automated system for an accounting firm, featuring an SMS-based AI chatbot powered by Claude (Anthropic) for natural language processing, Twilio for SMS and voice call handling, appointment scheduling logic, and a database. This forms the foundation for client interactions and scheduling, with API endpoints for testing and future dashboard integration.
+Features and Functionality
+1. AI Chatbot (SMS and Voice)
+
+Purpose: Enables clients to interact via SMS, answering business queries and booking appointments using Claude’s conversational abilities, with Twilio handling messaging and voice call redirection.
+Functionality:
+SMS Interaction:
+Receives incoming SMS via Twilio webhook.
+Processes messages using Claude to generate human-like responses, answering queries about the firm (e.g., “What are your services?” → “We offer tax preparation, bookkeeping, and financial consulting.”) based on a predefined knowledge base (JSON file with FAQs).
+Detects appointment booking intent (e.g., “I want to schedule a meeting”) and starts the booking process.
+
+
+Voice Call Handling:
+Answers incoming calls via Twilio with a voice message: “Thank you for calling [Firm Name]. Please send a text to this number to interact with our AI or book an appointment.”
+Hangs up after delivering the message.
+
+
+Appointment Booking Workflow:
+On detecting an appointment request, Claude responds: “Please provide your name and the accountant you’d like to book with.”
+After receiving name and accountant, checks the accountant’s schedule (database) for available 30-minute slots (e.g., 9 AM–5 PM, excluding booked times).
+Sends available slots via Twilio SMS: “Here are [Accountant Name]’s available times on [Date]: [Time1], [Time2]. Please select a time.”
+After client selects a time, sends SMS to the accountant’s phone number (from database): “[Client Name] requested an appointment on [Date] at [Time]. Reply ‘Confirm’ or ‘Decline’.”
+If accountant replies “Confirm”:
+Updates database with confirmed appointment.
+Sends client via Twilio: “Your appointment with [Accountant Name] on [Date] at [Time] is confirmed.”
+
+
+If accountant replies “Decline”:
+Sends client: “Sorry, that time is unavailable. Please select another time or accountant.”
+
+
+
+
+Error Handling:
+If client provides an invalid accountant name, Claude responds: “Sorry, that accountant is not available. Please choose from [list of accountant names].”
+If no slots are available, responds: “No available slots for [Accountant Name] on [Date]. Please try another date or accountant.”
+
+
+
+
+Flow:
+Client texts → Twilio webhook triggers → Claude processes message → Answers query or starts booking → Collects name, accountant → Checks slots → Sends options → Client selects → Notifies accountant → Updates database, notifies client.
+Client calls → Twilio voice message → Hangs up → Waits for SMS.
+
+
+
+2. Appointment Scheduling
+
+Purpose: Manages accountant schedules and ensures conflict-free bookings.
+Functionality:
+Stores data in a database with schemas for:
+Accountants: Name, phone number, availability (e.g., working hours, blocked times).
+Appointments: Client name, accountant, date, time, status (Pending/Confirmed).
+Conversations: Client phone number, timestamp, message text (inbound/outbound).
+
+
+Maintains individual calendars per accountant, defaulting to 9 AM–5 PM availability, adjustable via database.
+Checks for conflicts before offering slots (no overlapping appointments).
+Supports appointment confirmation by accountants via SMS.
+
+
+Flow:
+Client selects time → System verifies slot is free → Sends request to accountant via Twilio → On confirmation, updates database and calendar.
+If conflict detected, offers alternative slots.
+
+
+
+Implementation Guidelines
+
+Database:
+Set up a database to store accountants, appointments, and conversations.
+Initialize with sample data: 2 accountants (e.g., “John Doe,” “+1234567890”; “Jane Smith,” “+0987654321”) with 9 AM–5 PM availability.
+Ensure data integrity (e.g., unique phone numbers, no duplicate appointments).
+
+
+Claude Integration:
+Use Anthropic’s Claude API for natural language processing (configure via API key).
+Pass incoming SMS text to Claude with a prompt like: “You are an AI assistant for an accounting firm. Answer queries based on [knowledge base JSON] or handle appointment booking. Current message: [client message].”
+Parse Claude’s response to extract intent (query vs. booking) and generate SMS reply.
+
+
+Twilio Integration:
+Configure Twilio for SMS (webhook to receive messages) and voice (TwiML for call handling).
+Store conversation history in the database for each SMS exchange.
+Use Twilio’s programmable messaging for sending/receiving SMS.
+
+
+Scheduling:
+Implement logic to manage calendars and check availability (30-minute slots, 9 AM–5 PM).
+Handle time zones consistently (assume firm’s local time zone).
+
+
+API Endpoints:
+Create endpoints for testing:
+POST /sms: Simulate incoming SMS (input: phone number, message; output: Claude-generated response).
+POST /call: Simulate incoming call (output: voice message confirmation).
+GET /appointments: List all appointments.
+GET /accountants: List all accountants.
+
+
+Secure endpoints with API keys or basic authentication.
+
+
+Testing:
+Test SMS workflow: Send query, book appointment, confirm/decline via accountant.
+Test voice call redirection via Twilio.
+Verify database updates (appointments, conversations).
+Ensure Claude responses are accurate and context-aware.
+Check for scheduling conflicts.
+
+
+Deployment:
+Host on Replit with a public URL.
+Provide setup instructions for Twilio (SID, auth token, phone number) and Claude API key.
+
+
+
+Deliverables
+
+Backend system hosted on Replit with a public URL.
+SMS-based chatbot powered by Claude, using Twilio for messaging.
+Voice call redirection to SMS via Twilio.
+Database storing accountants, appointments, and conversations.
+API endpoints for testing chatbot and scheduling.
+Setup instructions for Twilio and Claude API.
+
+Please implement the backend on Replit, ensuring Claude and Twilio integrations are functional. Provide the Replit project URL and setup instructions. This will be extended with the admin dashboard in the next prompt.
